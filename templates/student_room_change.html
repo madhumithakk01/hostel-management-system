@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Change Request - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/student/dashboard" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Room Change Request</h1>
+            <p class="page-subtitle">Request to change your room</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Submit New Request</h2>
+            </div>
+            <div class="card-body">
+                {% if current_room %}
+                <p><strong>Current Room:</strong> {{ current_room }}</p>
+                
+                <form method="POST" action="/student/room_change_request">
+                    <div class="form-group">
+                        <label class="form-label" for="requested_room">Requested Room</label>
+                        <select id="requested_room" name="requested_room" class="form-control" required>
+                            <option value="">-- Select a room --</option>
+                            {% for room in available_rooms %}
+                            <option value="{{ room.Room_No }}">
+                                {{ room.Room_No }} - {{ room.Room_Type }} 
+                                ({{ room.Current_Occupancy }}/{{ room.Capacity }} occupied, 
+                                Block {{ room.Block }}, Floor {{ room.Floor }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reason">Reason</label>
+                        <textarea id="reason" name="reason" class="form-control" 
+                                  placeholder="Explain why you want to change rooms" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Submit Request</button>
+                </form>
+                {% else %}
+                <p class="text-center">You don't have a room allocated yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h2 class="card-title">Your Previous Requests</h2>
+            </div>
+            <div class="table-container">
+                {% if requests %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Current Room</th>
+                            <th>Requested Room</th>
+                            <th>Reason</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td>{{ req.Request_ID }}</td>
+                            <td>{{ req.Current_Room }}</td>
+                            <td>{{ req.Requested_Room }}</td>
+                            <td>{{ req.Reason }}</td>
+                            <td>{{ req.Request_Date }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if req.Status == 'Approved' %}badge-success
+                                    {% elif req.Status == 'Rejected' %}badge-danger
+                                    {% else %}badge-warning{% endif %}">
+                                    {{ req.Status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-center p-4">No previous requests.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <a href="/student/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</body>
+</html>
+

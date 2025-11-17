@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View All Rooms - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Admin Panel</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">All Rooms</h1>
+            <p class="page-subtitle">View room status and occupants</p>
+        </div>
+        
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Room No</th>
+                            <th>Type</th>
+                            <th>Block</th>
+                            <th>Floor</th>
+                            <th>Capacity</th>
+                            <th>Occupancy</th>
+                            <th>Status</th>
+                            <th>Occupants</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for room in rooms %}
+                        <tr>
+                            <td><strong>{{ room.Room_No }}</strong></td>
+                            <td>{{ room.Room_Type }}</td>
+                            <td>{{ room.Block }}</td>
+                            <td>{{ room.Floor }}</td>
+                            <td>{{ room.Capacity }}</td>
+                            <td>{{ room.Current_Occupancy }}/{{ room.Capacity }}</td>
+                            <td>
+                                <span class="
+                                    {% if room.Occupancy_Status == 'Vacant' %}status-vacant
+                                    {% elif room.Occupancy_Status == 'Occupied' %}status-occupied
+                                    {% else %}status-partial{% endif %}">
+                                    {{ room.Occupancy_Status }}
+                                </span>
+                            </td>
+                            <td style="max-width: 200px;">{{ room.Occupants or '-' }}</td>
+                            <td>
+                                {% if room.Occupants %}
+                                <button onclick="showOccupants('{{ room.Room_No }}', '{{ room.Occupants }}')" 
+                                        class="btn btn-sm btn-primary">View</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    <!-- Occupants Modal -->
+    <div id="occupantsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalRoomNo"></h2>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalContent"></div>
+            <div style="margin-top: 1rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showOccupants(roomNo, occupants) {
+            document.getElementById('modalRoomNo').textContent = 'Room ' + roomNo + ' - Occupants';
+            
+            const occupantsList = occupants.split(', ');
+            let html = '<div style="padding: 1rem;">';
+            occupantsList.forEach(function(occupant) {
+                html += '<div style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;">';
+                html += '<strong>' + occupant + '</strong>';
+                html += '</div>';
+            });
+            html += '</div>';
+            
+            document.getElementById('modalContent').innerHTML = html;
+            document.getElementById('occupantsModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('occupantsModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
+

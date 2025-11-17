@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Visit - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <a href="/visitor/portal" class="btn btn-sm btn-secondary">Back</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-container">
+            <h1 class="text-center mb-4">Register New Visit</h1>
+            
+            <form method="POST" action="/visitor/register">
+                <div class="form-group">
+                    <label class="form-label" for="visitor_name">Your Name *</label>
+                    <input type="text" id="visitor_name" name="visitor_name" 
+                           class="form-control" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="contact">Contact Number *</label>
+                    <input type="tel" id="contact" name="contact" 
+                           class="form-control" placeholder="Enter your contact number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="student_id">Student to Meet *</label>
+                    <select id="student_id" name="student_id" class="form-control" required>
+                        <option value="">-- Select Student --</option>
+                        {% for student in students %}
+                        <option value="{{ student.Student_ID }}">
+                            {{ student.Name }} ({{ student.Student_ID }}) - {{ student.Contact }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="purpose">Purpose of Visit *</label>
+                    <textarea id="purpose" name="purpose" class="form-control" 
+                              placeholder="Enter purpose of visit" required></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Register Visit</button>
+                <a href="/visitor/portal" class="btn btn-secondary btn-block mt-2">Cancel</a>
+            </form>
+            
+            <div class="alert alert-info mt-3">
+                <strong>Note:</strong> After registration, your visit will be pending approval from the admin. 
+                Please save your Visit ID for check-out.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

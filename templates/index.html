@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="landing-container">
+        <h1 class="landing-title">🏠 Hostel Management System</h1>
+        <p class="landing-subtitle">Room Allotment and Visitor Tracking</p>
+        
+        <div class="user-cards">
+            <!-- Student Card -->
+            <div class="user-card" onclick="window.location.href='/student/login'">
+                <div class="user-card-icon">👨‍🎓</div>
+                <h2>Student</h2>
+                <p>Access your profile, room details, and manage visitor requests</p>
+                <a href="/student/login" class="btn btn-primary">Student Login</a>
+            </div>
+            
+            <!-- Visitor Card -->
+            <div class="user-card" onclick="window.location.href='/visitor/portal'">
+                <div class="user-card-icon">👥</div>
+                <h2>Visitor</h2>
+                <p>Register your visit and track your visiting history</p>
+                <a href="/visitor/portal" class="btn btn-success">Visitor Portal</a>
+            </div>
+            
+            <!-- Admin Card -->
+            <div class="user-card" onclick="window.location.href='/admin/login'">
+                <div class="user-card-icon">👨‍💼</div>
+                <h2>Admin</h2>
+                <p>Manage students, rooms, visitors, and generate reports</p>
+                <a href="/admin/login" class="btn btn-warning">Admin Login</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

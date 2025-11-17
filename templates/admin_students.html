@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Admin Panel</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Manage Students</h1>
+            <p class="page-subtitle">Add, update, or remove student records</p>
+        </div>
+        
+        <!-- Add Student Form -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Add New Student</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/admin/manage_students">
+                    <input type="hidden" name="action" value="add">
+                    <div class="flex gap-2" style="flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label class="form-label">Student ID *</label>
+                            <input type="text" name="student_id" class="form-control" required>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label class="form-label">Name *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 150px;">
+                            <label class="form-label">Department *</label>
+                            <select name="dept_id" class="form-control" required>
+                                {% for dept in departments %}
+                                <option value="{{ dept.Dept_ID }}">{{ dept.Dept_Name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 100px;">
+                            <label class="form-label">Year *</label>
+                            <select name="year" class="form-control" required>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 150px;">
+                            <label class="form-label">Contact</label>
+                            <input type="tel" name="contact" class="form-control">
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 150px;">
+                            <label class="form-label">Password *</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Students List -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">All Students</h2>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Year</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.Student_ID }}</td>
+                            <td>{{ student.Name }}</td>
+                            <td>{{ student.Dept_Name or 'N/A' }}</td>
+                            <td>{{ student.Year }}</td>
+                            <td>{{ student.Contact }}</td>
+                            <td>{{ student.Email }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button onclick="editStudent('{{ student.Student_ID }}', '{{ student.Name }}', '{{ student.Dept_ID }}', '{{ student.Year }}', '{{ student.Contact }}', '{{ student.Email }}')" 
+                                            class="btn btn-sm btn-warning">Edit</button>
+                                    <form method="POST" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="student_id" value="{{ student.Student_ID }}">
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Student</h2>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <form method="POST" action="/admin/manage_students">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" id="edit_student_id" name="student_id">
+                <div class="form-group">
+                    <label class="form-label">Name *</label>
+                    <input type="text" id="edit_name" name="name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Department *</label>
+                    <select id="edit_dept_id" name="dept_id" class="form-control" required>
+                        {% for dept in departments %}
+                        <option value="{{ dept.Dept_ID }}">{{ dept.Dept_Name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Year *</label>
+                    <select id="edit_year" name="year" class="form-control" required>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contact</label>
+                    <input type="tel" id="edit_contact" name="contact" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="edit_email" name="email" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Update Student</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function editStudent(id, name, dept, year, contact, email) {
+            document.getElementById('edit_student_id').value = id;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_dept_id').value = dept;
+            document.getElementById('edit_year').value = year;
+            document.getElementById('edit_contact').value = contact;
+            document.getElementById('edit_email').value = email;
+            document.getElementById('editModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
+

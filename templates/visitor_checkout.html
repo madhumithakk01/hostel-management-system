@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Check Out - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <a href="/visitor/portal" class="btn btn-sm btn-secondary">Back</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-container">
+            <h1 class="text-center mb-4">Visitor Check Out</h1>
+            
+            <p class="text-center mb-4" style="color: #6b7280;">
+                Please enter your Visit ID to mark your visit as complete
+            </p>
+            
+            <form method="POST" action="/visitor/checkout">
+                <div class="form-group">
+                    <label class="form-label" for="visit_id">Visit ID</label>
+                    <input type="number" id="visit_id" name="visit_id" 
+                           class="form-control" placeholder="Enter your Visit ID" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Check Out</button>
+                <a href="/visitor/portal" class="btn btn-secondary btn-block mt-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
+

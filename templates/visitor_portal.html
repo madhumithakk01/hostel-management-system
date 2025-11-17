@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Portal - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <a href="/" class="btn btn-sm btn-secondary">Home</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Visitor Portal</h1>
+            <p class="page-subtitle">Register your visit and track your history</p>
+        </div>
+        
+        <div class="menu-grid">
+            <a href="/visitor/register" class="menu-item">
+                <div class="menu-icon">📝</div>
+                <div class="menu-title">Register New Visit</div>
+            </a>
+            
+            <a href="/visitor/checkout" class="menu-item">
+                <div class="menu-icon">✅</div>
+                <div class="menu-title">Check Out</div>
+            </a>
+            
+            <a href="/visitor/history" class="menu-item">
+                <div class="menu-icon">📋</div>
+                <div class="menu-title">View Visit History</div>
+            </a>
+            
+            <a href="/" class="menu-item">
+                <div class="menu-icon">🏠</div>
+                <div class="menu-title">Back to Home</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allocate Room - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Admin Panel</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Allocate Room</h1>
+            <p class="page-subtitle">Assign available rooms to students</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Room Allocation Form</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/admin/allocate_room">
+                    <div class="form-group">
+                        <label class="form-label">Select Student *</label>
+                        <select name="student_id" class="form-control" required>
+                            <option value="">-- Select Student --</option>
+                            {% for student in students %}
+                            <option value="{{ student.Student_ID }}">
+                                {{ student.Student_ID }} - {{ student.Name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if not students %}
+                        <p style="color: #059669; margin-top: 0.5rem;">All students are already allocated rooms!</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Room *</label>
+                        <select name="room_no" class="form-control" required>
+                            <option value="">-- Select Room --</option>
+                            {% for room in rooms %}
+                            <option value="{{ room.Room_No }}">
+                                {{ room.Room_No }} - {{ room.Room_Type }} 
+                                ({{ room.Current_Occupancy }}/{{ room.Capacity }}, 
+                                Block {{ room.Block }}, Floor {{ room.Floor }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" {% if not students %}disabled{% endif %}>
+                        Allocate Room
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Unallocated Students ({{ students|length }})</h2>
+            </div>
+            <div class="table-container">
+                {% if students %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.Student_ID }}</td>
+                            <td>{{ student.Name }}</td>
+                            <td>{{ student.Contact }}</td>
+                            <td>{{ student.Email }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-center p-4">All students have been allocated rooms.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</body>
+</html>
+

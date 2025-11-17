@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/student/dashboard" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <span class="user-name">Welcome, {{ session.user_name }}!</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Student Dashboard</h1>
+            <p class="page-subtitle">Manage your hostel activities and requests</p>
+        </div>
+        
+        <div class="menu-grid">
+            <a href="/student/profile" class="menu-item">
+                <div class="menu-icon">👤</div>
+                <div class="menu-title">View Profile</div>
+            </a>
+            
+            <a href="/student/room_details" class="menu-item">
+                <div class="menu-icon">🚪</div>
+                <div class="menu-title">Room Details</div>
+            </a>
+            
+            <a href="/student/visitor_history" class="menu-item">
+                <div class="menu-icon">📋</div>
+                <div class="menu-title">Visitor History</div>
+            </a>
+            
+            <a href="/student/room_change_request" class="menu-item">
+                <div class="menu-icon">🔄</div>
+                <div class="menu-title">Room Change Request</div>
+            </a>
+            
+            <a href="/student/maintenance_request" class="menu-item">
+                <div class="menu-icon">🔧</div>
+                <div class="menu-title">Maintenance Request</div>
+            </a>
+            
+            <a href="/logout" class="menu-item">
+                <div class="menu-icon">🚪</div>
+                <div class="menu-title">Logout</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
+

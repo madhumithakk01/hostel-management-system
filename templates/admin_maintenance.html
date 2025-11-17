@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Requests - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Admin Panel</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Maintenance Requests</h1>
+            <p class="page-subtitle">View and manage maintenance issues</p>
+        </div>
+        
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Student</th>
+                            <th>Contact</th>
+                            <th>Room No</th>
+                            <th>Issue</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Resolution Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td>{{ req.Request_ID }}</td>
+                            <td>{{ req.Student_Name }}<br><small>{{ req.Student_ID }}</small></td>
+                            <td>{{ req.Contact }}</td>
+                            <td>{{ req.Room_No }}</td>
+                            <td style="max-width: 200px;">{{ req.Issue }}</td>
+                            <td>{{ req.Request_Date }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if req.Status == 'Resolved' %}badge-success
+                                    {% elif req.Status == 'In Progress' %}badge-info
+                                    {% else %}badge-warning{% endif %}">
+                                    {{ req.Status }}
+                                </span>
+                            </td>
+                            <td>{{ req.Resolution_Date or '-' }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    {% if req.Status == 'Pending' %}
+                                    <a href="/admin/update_maintenance/{{ req.Request_ID }}/In Progress" 
+                                       class="btn btn-sm btn-warning">Start</a>
+                                    <a href="/admin/update_maintenance/{{ req.Request_ID }}/Resolved" 
+                                       class="btn btn-sm btn-success">Resolve</a>
+                                    {% elif req.Status == 'In Progress' %}
+                                    <a href="/admin/update_maintenance/{{ req.Request_ID }}/Resolved" 
+                                       class="btn btn-sm btn-success">Resolve</a>
+                                    {% else %}
+                                    <span>-</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</body>
+</html>
+

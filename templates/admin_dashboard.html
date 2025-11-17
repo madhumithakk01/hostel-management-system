@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Hostel Management - Admin</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-subtitle">Complete hostel management system</p>
+        </div>
+        
+        <!-- Analytics Cards -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ analytics.Total_Students or 0 }}</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-value">{{ analytics.Vacant_Rooms or 0 }}</div>
+                <div class="stat-label">Vacant Rooms</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value">{{ analytics.Occupied_Rooms or 0 }}</div>
+                <div class="stat-label">Occupied Rooms</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-value">{{ analytics.Today_Visitors or 0 }}</div>
+                <div class="stat-label">Today's Visitors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ analytics.Active_Visitors or 0 }}</div>
+                <div class="stat-label">Active Visitors</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value">{{ analytics.Pending_Maintenance or 0 }}</div>
+                <div class="stat-label">Pending Maintenance</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ analytics.Pending_Room_Changes or 0 }}</div>
+                <div class="stat-label">Room Change Requests</div>
+            </div>
+        </div>
+        
+        <!-- Admin Menu -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Management Options</h2>
+            </div>
+            <div class="menu-grid">
+                <a href="/admin/manage_students" class="menu-item">
+                    <div class="menu-icon">👨‍🎓</div>
+                    <div class="menu-title">Manage Students</div>
+                </a>
+                
+                <a href="/admin/allocate_room" class="menu-item">
+                    <div class="menu-icon">🏠</div>
+                    <div class="menu-title">Allocate Room</div>
+                </a>
+                
+                <a href="/admin/view_rooms" class="menu-item">
+                    <div class="menu-icon">🚪</div>
+                    <div class="menu-title">View All Rooms</div>
+                </a>
+                
+                <a href="/admin/visitor_logs" class="menu-item">
+                    <div class="menu-icon">👥</div>
+                    <div class="menu-title">Visitor Logs</div>
+                </a>
+                
+                <a href="/admin/room_change_requests" class="menu-item">
+                    <div class="menu-icon">🔄</div>
+                    <div class="menu-title">Room Change Requests</div>
+                </a>
+                
+                <a href="/admin/maintenance_requests" class="menu-item">
+                    <div class="menu-icon">🔧</div>
+                    <div class="menu-title">Maintenance Requests</div>
+                </a>
+                
+                <a href="/admin/reports" class="menu-item">
+                    <div class="menu-icon">📊</div>
+                    <div class="menu-title">Generate Reports</div>
+                </a>
+                
+                <a href="/admin/manage_wardens" class="menu-item">
+                    <div class="menu-icon">👨‍💼</div>
+                    <div class="menu-title">Manage Wardens</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

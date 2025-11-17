@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Details - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/student/dashboard" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Room Details</h1>
+            <p class="page-subtitle">View your room information</p>
+        </div>
+        
+        {% if room %}
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Room Information</h2>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <span class="info-label">Room Number:</span>
+                    <span class="info-value">{{ room.Room_No }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Room Type:</span>
+                    <span class="info-value">{{ room.Room_Type }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Block:</span>
+                    <span class="info-value">{{ room.Block }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Floor:</span>
+                    <span class="info-value">{{ room.Floor }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Capacity:</span>
+                    <span class="info-value">{{ room.Capacity }} students</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Current Occupancy:</span>
+                    <span class="info-value">{{ room.Current_Occupancy }} / {{ room.Capacity }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status:</span>
+                    <span class="info-value">
+                        <span class="badge 
+                            {% if room.Occupancy_Status == 'Vacant' %}badge-success
+                            {% elif room.Occupancy_Status == 'Occupied' %}badge-danger
+                            {% else %}badge-warning{% endif %}">
+                            {{ room.Occupancy_Status }}
+                        </span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Allotment Date:</span>
+                    <span class="info-value">{{ room.Allotment_Date }}</span>
+                </div>
+                {% if room.Roommates %}
+                <div class="info-row">
+                    <span class="info-label">Roommates:</span>
+                    <span class="info-value">{{ room.Roommates }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center">
+                <p>You don't have a room allocated yet. Please contact the hostel administration.</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <a href="/student/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</body>
+</html>
+

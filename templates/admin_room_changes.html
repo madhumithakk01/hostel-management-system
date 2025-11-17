@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Change Requests - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Admin Panel</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Room Change Requests</h1>
+            <p class="page-subtitle">Approve or reject student room change requests</p>
+        </div>
+        
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Student</th>
+                            <th>Contact</th>
+                            <th>Current Room</th>
+                            <th>Requested Room</th>
+                            <th>Reason</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td>{{ req.Request_ID }}</td>
+                            <td>{{ req.Student_Name }}<br><small>{{ req.Student_ID }}</small></td>
+                            <td>{{ req.Contact }}</td>
+                            <td>{{ req.Current_Room }}</td>
+                            <td>{{ req.Requested_Room }}</td>
+                            <td style="max-width: 200px;">{{ req.Reason }}</td>
+                            <td>{{ req.Request_Date }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if req.Status == 'Approved' %}badge-success
+                                    {% elif req.Status == 'Rejected' %}badge-danger
+                                    {% else %}badge-warning{% endif %}">
+                                    {{ req.Status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    {% if req.Status == 'Pending' %}
+                                    <a href="/admin/approve_room_change/{{ req.Request_ID }}" 
+                                       class="btn btn-sm btn-success"
+                                       onclick="return confirm('Approve this room change? This will automatically reallocate the student.')">
+                                       Approve
+                                    </a>
+                                    <a href="/admin/reject_room_change/{{ req.Request_ID }}" 
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Reject this request?')">
+                                       Reject
+                                    </a>
+                                    {% else %}
+                                    <span>-</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</body>
+</html>
+

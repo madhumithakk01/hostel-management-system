@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Wardens - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Admin Panel</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Manage Wardens</h1>
+            <p class="page-subtitle">Add or modify admin accounts</p>
+        </div>
+        
+        <!-- Add Warden Form -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Add New Warden</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/admin/manage_wardens">
+                    <input type="hidden" name="action" value="add">
+                    <div class="flex gap-2" style="flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label class="form-label">Name *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label class="form-label">Email *</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 150px;">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" name="phone" class="form-control">
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 150px;">
+                            <label class="form-label">Password *</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Warden</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Wardens List -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">All Wardens</h2>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Admin ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for warden in wardens %}
+                        <tr>
+                            <td>{{ warden.Admin_ID }}</td>
+                            <td>{{ warden.Name }}</td>
+                            <td>{{ warden.Email }}</td>
+                            <td>{{ warden.Phone }}</td>
+                            <td>{{ warden.Created_At }}</td>
+                            <td>
+                                <button onclick="editWarden({{ warden.Admin_ID }}, '{{ warden.Name }}', '{{ warden.Email }}', '{{ warden.Phone }}')" 
+                                        class="btn btn-sm btn-warning">Edit</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Warden</h2>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <form method="POST" action="/admin/manage_wardens">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" id="edit_admin_id" name="admin_id">
+                <div class="form-group">
+                    <label class="form-label">Name *</label>
+                    <input type="text" id="edit_name" name="name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" id="edit_email" name="email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" id="edit_phone" name="phone" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Update Warden</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function editWarden(id, name, email, phone) {
+            document.getElementById('edit_admin_id').value = id;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_email').value = email;
+            document.getElementById('edit_phone').value = phone;
+            document.getElementById('editModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
+

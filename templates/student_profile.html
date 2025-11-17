@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/student/dashboard" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">My Profile</h1>
+            <p class="page-subtitle">View your personal details</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Personal Information</h2>
+            </div>
+            <div class="card-body">
+                {% if profile %}
+                <div class="info-row">
+                    <span class="info-label">Student ID:</span>
+                    <span class="info-value">{{ profile.Student_ID }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Name:</span>
+                    <span class="info-value">{{ profile.Name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Department:</span>
+                    <span class="info-value">{{ profile.Dept_Name or 'N/A' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Year:</span>
+                    <span class="info-value">{{ profile.Year }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Contact:</span>
+                    <span class="info-value">{{ profile.Contact }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ profile.Email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Room Number:</span>
+                    <span class="info-value">
+                        {% if profile.Room_No %}
+                            {{ profile.Room_No }} ({{ profile.Room_Type }}, Block {{ profile.Block }}, Floor {{ profile.Floor }})
+                        {% else %}
+                            <span class="badge badge-warning">Not Allocated</span>
+                        {% endif %}
+                    </span>
+                </div>
+                {% else %}
+                <p>Profile information not available.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <a href="/student/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</body>
+</html>
+

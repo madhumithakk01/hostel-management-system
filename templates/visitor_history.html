@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor History - Hostel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">🏠 Hostel Management</a>
+            <div class="navbar-user">
+                <a href="/visitor/portal" class="btn btn-sm btn-secondary">Back</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">View Visit History</h1>
+            <p class="page-subtitle">Search your previous visits by contact number</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="/visitor/history">
+                    <div class="form-group">
+                        <label class="form-label" for="contact">Enter Your Contact Number</label>
+                        <input type="tel" id="contact" name="contact" 
+                               class="form-control" placeholder="Enter your contact number" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+            </div>
+        </div>
+        
+        {% if visitors %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h2 class="card-title">Your Visit History</h2>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Visit ID</th>
+                            <th>Student Met</th>
+                            <th>Purpose</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for visitor in visitors %}
+                        <tr>
+                            <td>{{ visitor.Visit_ID }}</td>
+                            <td>{{ visitor.Student_Name or visitor.Student_ID }}</td>
+                            <td>{{ visitor.Purpose }}</td>
+                            <td>{{ visitor.In_Time }}</td>
+                            <td>{{ visitor.Out_Time or 'Not checked out' }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if visitor.Status == 'Completed' %}badge-success
+                                    {% elif visitor.Status == 'Approved' %}badge-info
+                                    {% elif visitor.Status == 'Rejected' %}badge-danger
+                                    {% else %}badge-warning{% endif %}">
+                                    {{ visitor.Status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+        
+        <a href="/visitor/portal" class="btn btn-secondary mt-3">Back to Portal</a>
+    </div>
+</body>
+</html>
+

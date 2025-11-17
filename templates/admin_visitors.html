@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Logs - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/admin/dashboard" class="navbar-brand">🏠 Admin Panel</a>
+            <div class="navbar-user">
+                <span class="user-name">{{ session.user_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="page-header">
+            <h1 class="page-title">Visitor Logs</h1>
+            <p class="page-subtitle">View and manage all visitor entries</p>
+        </div>
+        
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Visit ID</th>
+                            <th>Visitor Name</th>
+                            <th>Contact</th>
+                            <th>Student</th>
+                            <th>Purpose</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for visitor in visitors %}
+                        <tr>
+                            <td>{{ visitor.Visit_ID }}</td>
+                            <td>{{ visitor.Visitor_Name }}</td>
+                            <td>{{ visitor.Contact }}</td>
+                            <td>{{ visitor.Student_Name or visitor.Student_ID }}</td>
+                            <td>{{ visitor.Purpose }}</td>
+                            <td>{{ visitor.In_Time }}</td>
+                            <td>{{ visitor.Out_Time or '-' }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if visitor.Status == 'Completed' %}badge-success
+                                    {% elif visitor.Status == 'Approved' %}badge-info
+                                    {% elif visitor.Status == 'Rejected' %}badge-danger
+                                    {% else %}badge-warning{% endif %}">
+                                    {{ visitor.Status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    {% if visitor.Status == 'Pending' %}
+                                    <a href="/admin/approve_visitor/{{ visitor.Visit_ID }}" 
+                                       class="btn btn-sm btn-success">Approve</a>
+                                    <a href="/admin/reject_visitor/{{ visitor.Visit_ID }}" 
+                                       class="btn btn-sm btn-danger">Reject</a>
+                                    {% else %}
+                                    <span>-</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</body>
+</html>
+
